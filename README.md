@@ -8,16 +8,24 @@ A machine learning project for predicting passenger survival on the Titanic usin
 .
 ├── data/
 │   ├── raw/           # Raw data files
-│   └── processed/     # Processed data files
+│   ├── processed/      # Processed data files
+│   └── artifacts/     # Reference data and artifacts
 ├── notebooks/         # Jupyter notebooks for exploration
 ├── src/               # Source code
+│   ├── app/           # Application interfaces
+│   │   ├── api.py     # FastAPI REST API
+│   │   └── streamlit_app.py  # Streamlit web interface
 │   ├── data/          # Data utilities
 │   │   ├── load.py    # Data loading
 │   │   └── split.py   # Data splitting
 │   ├── model.py       # Model creation and training
 │   ├── evaluation.py  # Model evaluation
+│   ├── train.py       # MLflow-integrated training script
+│   ├── load_model.py  # Model loading utilities
 │   ├── constants.py   # Project constants
 │   └── main.py        # Main entry point
+├── utils/             # Utility scripts
+│   └── start_mlflow.py  # MLflow UI startup script
 ├── tests/             # Unit tests
 │   ├── test_data.py   # Data loading tests
 │   ├── test_model.py  # Model tests
@@ -55,7 +63,20 @@ cp example.env .env
 
 ## Usage
 
-### Run the pipeline
+### Train the model with MLflow tracking
+
+```bash
+# Train with default parameters (20 trees, experiment name: titanic)
+uv run python src/train.py
+
+# Train with custom number of trees
+uv run python src/train.py --n_trees 50
+
+# Train with custom experiment name
+uv run python src/train.py --experiment_name my_experiment
+```
+
+### Run the pipeline (without MLflow)
 
 ```bash
 # Using Makefile (default: 20 trees)
@@ -68,17 +89,32 @@ uv run python src/main.py
 python src/main.py
 ```
 
-### Adjust model parameters
+### Start MLflow UI
 
 ```bash
-# Using Makefile (pass N_TREES as a variable)
-make run N_TREES=50
+# Start MLflow UI to view experiments and models
+uv run python utils/start_mlflow.py
 
-# Or directly with uv
-uv run python src/main.py --n_trees 50
+# Then open http://127.0.0.1:5000 in your browser
+```
 
-# Or with standard python
-python src/main.py --n_trees 50
+### Run Streamlit web interface
+
+```bash
+# Start Streamlit app for interactive predictions
+uv run streamlit run src/app/streamlit_app.py
+
+# Then open the URL shown in the terminal (usually http://localhost:8501)
+```
+
+### Run FastAPI server
+
+```bash
+# Start the REST API server
+uv run uvicorn src.app.api:app --reload
+
+# API will be available at http://127.0.0.1:8000
+# View API docs at http://127.0.0.1:8000/docs
 ```
 
 ### Development tasks
@@ -105,7 +141,12 @@ uv run coverage report -m
 
 - **Data preprocessing**: Automatic handling of missing values and feature encoding
 - **Model training**: Random Forest classifier with configurable parameters
+- **MLflow integration**: Experiment tracking, model versioning, and model registry
 - **Model evaluation**: Comprehensive metrics including accuracy and confusion matrix
+- **Multiple interfaces**:
+  - **Streamlit app**: Interactive web interface for predictions
+  - **FastAPI REST API**: RESTful API for model predictions
+  - **Command-line interface**: Direct Python scripts for training and inference
 - **Modular design**: Clean separation of data loading, splitting, modeling, and evaluation
 - **Testing**: Unit tests with pytest and test coverage
 - **CI/CD**: Automated testing and code quality checks with GitHub Actions
@@ -139,8 +180,17 @@ Check the [Actions tab](https://github.com/alanliyue/esilv-mlops-tp/actions) in 
 ## Requirements
 
 - Python >= 3.10, < 3.13
-- `uv` package manager
-- See `pyproject.toml` for full dependency list
+- `uv` package manager (recommended) or `pip`
+- See `pyproject.toml` or `requirements.txt` for full dependency list
+
+### Key Dependencies
+
+- **MLflow** >= 2.0.0: Experiment tracking and model management
+- **Streamlit** >= 1.0.0: Web interface for predictions
+- **FastAPI** >= 0.128.0: REST API framework
+- **scikit-learn** >= 1.7.2: Machine learning library
+- **pandas** >= 2.3.3: Data manipulation
+- **numpy** >= 2.2.6: Numerical computing
 
 ## License
 

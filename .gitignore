@@ -33,3 +33,7 @@ htmlcov/
 
 # Documentation
 doc/
+
+# MLflow
+mlruns/
+mlflow.log
